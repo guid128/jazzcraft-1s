@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Статистика Minecraft-сервера (1 сезон)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%238B6914'/%3E%3Crect x='0' y='0' width='64' height='16' fill='%235A8C3C'/%3E%3Crect x='0' y='16' width='64' height='8' fill='%234A7A2E'/%3E%3Crect x='8' y='4' width='8' height='8' fill='%234A7A2E'/%3E%3Crect x='24' y='0' width='8' height='8' fill='%234A7A2E'/%3E%3Crect x='40' y='4' width='8' height='8' fill='%234A7A2E'/%3E%3Crect x='12' y='8' width='4' height='4' fill='%233A6A1E'/%3E%3Crect x='32' y='4' width='4' height='4' fill='%233A6A1E'/%3E%3Crect x='48' y='8' width='4' height='4' fill='%233A6A1E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #2d1b0e;
+    color: #e0e0e0;
+    padding: 0;
+    background-image:
+        url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='60' height='60' fill='%232d1b0e'/%3E%3Crect x='0' y='0' width='15' height='15' fill='%233a2415' opacity='0.4'/%3E%3Crect x='30' y='30' width='15' height='15' fill='%233a2415' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+.header {
+    text-align: center;
+    padding: 40px 20px 30px;
+    background: linear-gradient(180deg, #1a0f07 0%, #2d1b0e 100%);
+    border-bottom: 4px solid #5a3d2b;
+    position: relative;
+    overflow: hidden;
+}
+.header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(90deg, transparent, transparent 14px, rgba(90,61,43,0.15) 14px, rgba(90,61,43,0.15) 16px),
+                repeating-linear-gradient(0deg, transparent, transparent 14px, rgba(90,61,43,0.15) 14px, rgba(90,61,43,0.15) 16px);
+    pointer-events: none;
+}
+.header h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.6em;
+    color: #55cc44;
+    text-shadow: 3px 3px 0px #1a3a15, 0 0 30px rgba(85,204,68,0.3);
+    position: relative;
+    line-height: 1.8;
+}
+.header .subtitle {
+    color: #b8a080;
+    margin-top: 12px;
+    font-size: 1.05em;
+    position: relative;
+}
+.header .season-badge {
+    display: inline-block;
+    background: #55cc44;
+    color: #1a3a15;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7em;
+    padding: 6px 16px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    position: relative;
+    border: 2px solid #3d9930;
+    box-shadow: 0 4px 0 #3d9930;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+}
+.stat-card {
+    background: #3a2415;
+    border-radius: 4px;
+    padding: 18px 12px;
+    text-align: center;
+    border: 2px solid #5a3d2b;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 0 #1a0f07;
+    position: relative;
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #1a0f07;
+}
+.stat-card .icon { font-size: 1.8em; margin-bottom: 6px; }
+.stat-card .value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.4em;
+    color: #55cc44;
+    text-shadow: 2px 2px 0 #1a3a15;
+}
+.stat-card .label { color: #b8a080; margin-top: 6px; font-size: 0.85em; }
+
+.section {
+    background: #3a2415;
+    border-radius: 4px;
+    padding: 24px;
+    margin: 20px 0;
+    border: 2px solid #5a3d2b;
+    box-shadow: 0 4px 0 #1a0f07;
+}
+.section h2 {
+    font-family: 'Press Start 2P', monospace;
+    color: #55cc44;
+    margin-bottom: 16px;
+    font-size: 0.95em;
+    border-bottom: 3px solid #5a3d2b;
+    padding-bottom: 12px;
+    line-height: 1.8;
+}
+.chart-container { position: relative; height: 400px; width: 100%; }
+.chart-container-small { position: relative; height: 300px; width: 100%; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 2px solid #5a3d2b; }
+th { color: #55cc44; font-family: 'Press Start 2P', monospace; font-size: 0.75em; }
+tr:hover { background: rgba(85,204,68,0.05); }
+
+.rank { color: #55cc44; font-weight: bold; width: 40px; }
+.medal-gold { color: #ffd700; font-size: 1.1em; }
+.medal-silver { color: #c0c0c0; }
+.medal-bronze { color: #cd7f32; }
+
+.player-list { color: #b8a080; font-size: 0.9em; margin-top: 8px; line-height: 1.8; }
+.player-list span {
+    background: #5a3d2b;
+    color: #e0d0c0;
+    padding: 4px 10px;
+    border-radius: 3px;
+    margin: 2px;
+    display: inline-block;
+    font-size: 0.85em;
+    border: 1px solid #7a5d4b;
+}
+
+.server-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.server-info div { background: #2d1b0e; padding: 14px; border-radius: 4px; border: 1px solid #5a3d2b; }
+.server-info .key { color: #b8a080; font-size: 0.8em; }
+.server-info .val { color: #55cc44; font-size: 1em; font-weight: bold; margin-top: 4px; font-family: 'Press Start 2P', monospace; font-size: 0.7em; }
+
+.mc-btn {
+    display: inline-block;
+    background: #5a5a5a;
+    color: #fff;
+    padding: 10px 24px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7em;
+    text-decoration: none;
+    border: 3px solid #333;
+    border-bottom: 6px solid #222;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.1s;
+    text-shadow: 2px 2px 0 #222;
+}
+.mc-btn:hover { background: #6a6a6a; transform: translateY(1px); border-bottom-width: 5px; }
+.mc-btn:active { transform: translateY(3px); border-bottom-width: 3px; }
+.mc-btn.green { background: #55cc44; border-color: #3d9930; border-bottom-color: #2a6e22; }
+.mc-btn.green:hover { background: #66dd55; }
+
+.footer {
+    text-align: center;
+    padding: 30px 20px;
+    margin-top: 30px;
+    border-top: 4px solid #5a3d2b;
+    background: #1a0f07;
+}
+.footer-links { margin: 16px 0; }
+.footer-links a {
+    display: inline-block;
+    margin: 6px 8px;
+    color: #55cc44;
+    text-decoration: none;
+    font-size: 0.9em;
+    padding: 6px 14px;
+    border: 1px solid #5a3d2b;
+    border-radius: 3px;
+    transition: all 0.15s;
+}
+.footer-links a:hover { background: #5a3d2b; color: #fff; }
+.footer-contact { color: #b8a080; margin-top: 16px; font-size: 0.85em; line-height: 2; }
+.footer-contact a { color: #55cc44; text-decoration: none; }
+.footer-contact a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="header">
+<div class="season-badge">СЕЗОН 1</div>
+<h1>Статистика<br>Minecraft-сервера</h1>
+<p class="subtitle">28.06.2026 &mdash; 27.07.2026 &nbsp;|&nbsp; 30 дней</p>
+</div>
+
+<div class="container">
+
+<div class="stats-grid">
+<div class="stat-card"><div class="icon">&#x1F465;</div><div class="value">110</div><div class="label">Игроков</div></div>
+<div class="stat-card"><div class="icon">&#x2694;</div><div class="value">16</div><div class="label">Макс. онлайн</div></div>
+<div class="stat-card"><div class="icon">&#x1F480;</div><div class="value">626</div><div class="label">Смертей</div></div>
+<div class="stat-card"><div class="icon">&#x1F5E1;</div><div class="value">107</div><div class="label">PvP убийств</div></div>
+<div class="stat-card"><div class="icon">&#x23F1;</div><div class="value">1133</div><div class="label">Часов игры</div></div>
+<div class="stat-card"><div class="icon">&#x1F504;</div><div class="value">31</div><div class="label">Рестартов</div></div>
+</div>
+
+<div class="section">
+<h2>&#x1F3AE; Информация о сервере</h2>
+<div class="server-info">
+<div><div class="key">Работал с</div><div class="val">28.06.2026 16:00</div></div>
+<div><div class="key">Работал до</div><div class="val">27.07.2026</div></div>
+<div><div class="key">Всего игроков</div><div class="val">110</div></div>
+<div><div class="key">Макс. онлайн</div><div class="val">16 игроков</div></div>
+<div><div class="key">Рекорд онлайна</div><div class="val">10.07.2026 18:27</div></div>
+<div><div class="key">Общее время</div><div class="val">1133 часа</div></div>
+</div>
+<div class="player-list" style="margin-top:14px"><strong style="color:#55cc44">Рекордный онлайн (16):</strong><br>
+<span>sashaJazz</span> <span>Maksimkaprime</span> <span>tprostoplayer</span> <span>ivan_zolo</span> <span>gamrd</span> <span>MrCarmel</span> <span>ZaZaKa</span> <span>Hurter</span> <span>Goose_honk2</span> <span>jeka123456</span> <span>HOGPIROG123</span> <span>kyctuk_anton2323</span> <span>varenik5230</span> <span>PapaSmurf_1</span> <span>Erofai</span> <span>Subnota</span>
+</div>
+</div>
+
+<div class="section">
+<h2>&#x1F3C6; Топ-10 по времени на сервере</h2>
+<div class="chart-container"><canvas id="playtimeChart"></canvas></div>
+<table>
+<tr><th>#</th><th>Игрок</th><th>Часов</th></tr>
+<tr><td class="rank medal-gold">1</td><td>MrCarmel</td><td>134.5 ч</td></tr>
+<tr><td class="rank medal-silver">2</td><td>gamrd</td><td>96.2 ч</td></tr>
+<tr><td class="rank medal-bronze">3</td><td>ivan_zolo</td><td>91.5 ч</td></tr>
+<tr><td class="rank">4</td><td>Maksimkaprime</td><td>90.8 ч</td></tr>
+<tr><td class="rank">5</td><td>jeka123456</td><td>69.3 ч</td></tr>
+<tr><td class="rank">6</td><td>varenik5230</td><td>65.8 ч</td></tr>
+<tr><td class="rank">7</td><td>HOGPIROG123</td><td>55.4 ч</td></tr>
+<tr><td class="rank">8</td><td>Goose_honk2</td><td>54.8 ч</td></tr>
+<tr><td class="rank">9</td><td>rat005</td><td>34.2 ч</td></tr>
+<tr><td class="rank">10</td><td>Podval_Doorka</td><td>33.5 ч</td></tr>
+</table>
+</div>
+
+<div class="two-col">
+<div class="section">
+<h2>&#x1F480; Топ-10 по смертям</h2>
+<div class="chart-container-small"><canvas id="deathsChart"></canvas></div>
+<table>
+<tr><th>#</th><th>Игрок</th><th>Смертей</th></tr>
+<tr><td class="rank medal-gold">1</td><td>Mottiik</td><td>39</td></tr>
+<tr><td class="rank medal-silver">2</td><td>Sanek_28</td><td>29</td></tr>
+<tr><td class="rank medal-bronze">3</td><td>duck</td><td>27</td></tr>
+<tr><td class="rank">4</td><td>bro47</td><td>23</td></tr>
+<tr><td class="rank">5</td><td>lewuu3</td><td>20</td></tr>
+<tr><td class="rank">6</td><td>Maksimkaprime</td><td>20</td></tr>
+<tr><td class="rank">7</td><td>Erofai</td><td>18</td></tr>
+<tr><td class="rank">8</td><td>goji993</td><td>16</td></tr>
+<tr><td class="rank">9</td><td>tprostoplayer</td><td>15</td></tr>
+<tr><td class="rank">10</td><td>HOGPIROG123</td><td>14</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>&#x1F5E1; Топ-10 PvP убийц</h2>
+<div class="chart-container-small"><canvas id="pvpChart"></canvas></div>
+<table>
+<tr><th>#</th><th>Игрок</th><th>Убийств</th></tr>
+<tr><td class="rank medal-gold">1</td><td>gamrd</td><td>24</td></tr>
+<tr><td class="rank medal-silver">2</td><td>kyctuk_anton2323</td><td>20</td></tr>
+<tr><td class="rank medal-bronze">3</td><td>Hurter</td><td>14</td></tr>
+<tr><td class="rank">4</td><td>ivan_zolo</td><td>12</td></tr>
+<tr><td class="rank">5</td><td>Maksimkaprime</td><td>11</td></tr>
+<tr><td class="rank">6</td><td>MrCarmel</td><td>8</td></tr>
+<tr><td class="rank">7</td><td>Goose_honk2</td><td>7</td></tr>
+<tr><td class="rank">8</td><td>varenik5230</td><td>6</td></tr>
+<tr><td class="rank">9</td><td>Erofai</td><td>6</td></tr>
+<tr><td class="rank">10</td><td>Sanek_28</td><td>5</td></tr>
+</table>
+</div>
+</div>
+
+<div class="two-col">
+<div class="section">
+<h2>&#x1F3C6; Топ-10 по достижениям</h2>
+<table>
+<tr><th>#</th><th>Игрок</th><th>Достижений</th></tr>
+<tr><td class="rank medal-gold">1</td><td>Maksimkaprime</td><td>49</td></tr>
+<tr><td class="rank medal-silver">2</td><td>ivan_zolo</td><td>43</td></tr>
+<tr><td class="rank medal-bronze">3</td><td>MrCarmel</td><td>42</td></tr>
+<tr><td class="rank">4</td><td>gamrd</td><td>40</td></tr>
+<tr><td class="rank">5</td><td>Onofrei</td><td>39</td></tr>
+<tr><td class="rank">6</td><td>rat005</td><td>38</td></tr>
+<tr><td class="rank">7</td><td>varenik5230</td><td>35</td></tr>
+<tr><td class="rank">8</td><td>Goose_honk2</td><td>34</td></tr>
+<tr><td class="rank">9</td><td>kyctuk_anton2323</td><td>33</td></tr>
+<tr><td class="rank">10</td><td>jeka123456</td><td>32</td></tr>
+</table>
+</div>
+
+<div class="section">
+<h2>&#x1F4AC; Топ-10 по чату</h2>
+<table>
+<tr><th>#</th><th>Игрок</th><th>Сообщений</th></tr>
+<tr><td class="rank medal-gold">1</td><td>varenik5230</td><td>4099</td></tr>
+<tr><td class="rank medal-silver">2</td><td>gamrd</td><td>3908</td></tr>
+<tr><td class="rank medal-bronze">3</td><td>rat005</td><td>1222</td></tr>
+<tr><td class="rank">4</td><td>ivan_zolo</td><td>1134</td></tr>
+<tr><td class="rank">5</td><td>Onofrei</td><td>976</td></tr>
+<tr><td class="rank">6</td><td>ZaZaKa</td><td>778</td></tr>
+<tr><td class="rank">7</td><td>kyctuk_anton2323</td><td>610</td></tr>
+<tr><td class="rank">8</td><td>Hurter</td><td>593</td></tr>
+<tr><td class="rank">9</td><td>abdula_cot</td><td>431</td></tr>
+<tr><td class="rank">10</td><td>jeka123456</td><td>427</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<h2>&#x1F4C8; Уникальные игроки в день</h2>
+<div class="chart-container"><canvas id="dailyChart"></canvas></div>
+</div>
+
+<div class="section">
+<h2>&#x1F550; Активность по часам (суммарные часы игры)</h2>
+<div class="chart-container-small"><canvas id="hourlyChart"></canvas></div>
+</div>
+
+<div class="section">
+<h2>&#x1F47E; Топ убийцы-мобы</h2>
+<div class="chart-container-small"><canvas id="mobChart"></canvas></div>
+<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap:8px; margin-top:16px;">
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">78</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Zombie</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">41</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Skeleton</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">21</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Iron Golem</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">17</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Spider</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">16</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Enderman</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">11</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Cave Spider</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">10</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Zombified Piglin</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">9</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Piglin</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">9</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Pillager</div></div>
+<div style="background:#2d1b0e;padding:10px;border-radius:4px;text-align:center;border:1px solid #5a3d2b"><div style="color:#55cc44;font-family:'Press Start 2P',monospace;font-size:1em">9</div><div style="color:#b8a080;font-size:0.85em;margin-top:4px">Wolf</div></div>
+</div>
+</div>
+
+<div class="section">
+<h2>&#x2694; PVP - Кто кого больше убивал</h2>
+<p style="color:#b8a080;margin-bottom:16px">Голова-на-голову: кто с кем больше дрался и кто кого чаще убивал</p>
+<div class="chart-container"><canvas id="rivalryChart"></canvas></div>
+<table>
+<tr><th>Противник 1</th><th>Противник 2</th><th>Счёт</th><th>Всего боёв</th></tr>
+<tr><td>ivan_zolo</td><td>duck</td><td style="color:#e67e22">10 - 0</td><td>10</td></tr>
+<tr><td>kyctuk_anton2323</td><td>Maksimkaprime</td><td style="color:#e67e22">9 - 1</td><td>10</td></tr>
+<tr><td>ZaZaKa</td><td>Sanek_28</td><td style="color:#e67e22">8 - 0</td><td>8</td></tr>
+<tr><td>gamrd</td><td>duck</td><td style="color:#e67e22">8 - 0</td><td>8</td></tr>
+<tr><td>kyctuk_anton2323</td><td>duck</td><td style="color:#e67e22">8 - 0</td><td>8</td></tr>
+<tr><td>Hurter</td><td>wwbtddd</td><td style="color:#e67e22">7 - 0</td><td>7</td></tr>
+<tr><td>goji993</td><td>Mottiik</td><td style="color:#e67e22">6 - 0</td><td>6</td></tr>
+<tr><td>gamrd</td><td>Sanek_28</td><td style="color:#e67e22">6 - 0</td><td>6</td></tr>
+<tr><td>gamrd</td><td>44df44</td><td style="color:#e67e22">6 - 0</td><td>6</td></tr>
+<tr><td>Hurter</td><td>bro47</td><td style="color:#e67e22">5 - 0</td><td>5</td></tr>
+</table>
+<div style="margin-top:16px;padding:16px;background:#2d1b0e;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:8px;font-size:0.85em">&#x1F3AF; Топ PvP убийцы с K/D</h3>
+<table>
+<tr><th>Игрок</th><th>Убийств</th><th>Смертей</th><th>K/D</th></tr>
+<tr><td>gamrd</td><td>24</td><td>1</td><td style="color:#ffd700">24.0</td></tr>
+<tr><td>kyctuk_anton2323</td><td>20</td><td>1</td><td style="color:#ffd700">20.0</td></tr>
+<tr><td>Hurter</td><td>14</td><td>0</td><td style="color:#ffd700">14.0</td></tr>
+<tr><td>ivan_zolo</td><td>12</td><td>0</td><td style="color:#ffd700">12.0</td></tr>
+<tr><td>ZaZaKa</td><td>8</td><td>1</td><td>8.0</td></tr>
+<tr><td>goji993</td><td>6</td><td>1</td><td>6.0</td></tr>
+<tr><td>jeka123456</td><td>4</td><td>0</td><td>4.0</td></tr>
+<tr><td>rat005</td><td>3</td><td>0</td><td>3.0</td></tr>
+<tr><td>Goose_honk2</td><td>2</td><td>1</td><td>2.0</td></tr>
+<tr><td>sh4d0w890</td><td>2</td><td>0</td><td>2.0</td></tr>
+</table>
+</div>
+</div>
+
+<div class="section">
+<h2>&#x1F4DD; Топ слова и фразы в чате</h2>
+<p style="color:#b8a080;margin-bottom:16px">Всего сообщений: <strong style="color:#55cc44">17 519</strong> &nbsp;|&nbsp; Самый активный день: <strong style="color:#55cc44">3 июля — 2190 сообщений</strong></p>
+<div class="two-col">
+<div>
+<h3 style="color:#55cc44;margin-bottom:12px;font-size:0.8em">Топ-15 слов</h3>
+<div class="chart-container-small"><canvas id="chatWordsChart"></canvas></div>
+</div>
+<div>
+<h3 style="color:#55cc44;margin-bottom:12px;font-size:0.8em">Топ-15 фраз</h3>
+<table>
+<tr><th>Фраза</th><th>Раз</th></tr>
+<tr><td>ты где</td><td>85</td></tr>
+<tr><td>ко мне</td><td>67</td></tr>
+<tr><td>на спавне</td><td>63</td></tr>
+<tr><td>за мной</td><td>59</td></tr>
+<tr><td>корды портала</td><td>35</td></tr>
+<tr><td>что ты</td><td>31</td></tr>
+<tr><td>иди сюда</td><td>31</td></tr>
+<tr><td>не знаю</td><td>29</td></tr>
+<tr><td>портала энд</td><td>26</td></tr>
+<tr><td>не надо</td><td>26</td></tr>
+<tr><td>со мной</td><td>25</td></tr>
+<tr><td>на сервере</td><td>24</td></tr>
+<tr><td>от спавна</td><td>22</td></tr>
+<tr><td>какие корды</td><td>22</td></tr>
+<tr><td>через ад</td><td>20</td></tr>
+</table>
+</div>
+</div>
+</div>
+
+<div class="section">
+<h2>&#x1F525; Токсичность — кто больше ругался</h2>
+<p style="color:#b8a080;margin-bottom:16px">Всего матов в чате: <strong style="color:#e74c3c">1 284</strong> &nbsp;|&nbsp; Среднее на игрока: <strong style="color:#e74c3c">11.7</strong></p>
+<div class="two-col">
+<div>
+<h3 style="color:#e74c3c;margin-bottom:12px;font-size:0.8em">&#x1F479; Топ ругачей</h3>
+<table>
+<tr><th>#</th><th>Игрок</th><th>Матов</th><th>Сообщений</th><th>%</th></tr>
+<tr><td class="rank medal-gold">1</td><td>varenik5230</td><td style="color:#e74c3c">398</td><td>4099</td><td>9.7%</td></tr>
+<tr><td class="rank medal-silver">2</td><td>gamrd</td><td style="color:#e74c3c">176</td><td>3908</td><td>4.5%</td></tr>
+<tr><td class="rank medal-bronze">3</td><td>kyctuk_anton2323</td><td style="color:#e74c3c">105</td><td>610</td><td>17.2%</td></tr>
+<tr><td class="rank">4</td><td>Onofrei</td><td>94</td><td>976</td><td>9.6%</td></tr>
+<tr><td class="rank">5</td><td>ivan_zolo</td><td>83</td><td>1134</td><td>7.3%</td></tr>
+<tr><td class="rank">6</td><td>rat005</td><td>61</td><td>1222</td><td>5.0%</td></tr>
+<tr><td class="rank">7</td><td>ZaZaKa</td><td>48</td><td>778</td><td>6.2%</td></tr>
+<tr><td class="rank">8</td><td>HOGPIROG123</td><td>42</td><td>414</td><td>10.1%</td></tr>
+<tr><td class="rank">9</td><td>Hurter</td><td>26</td><td>593</td><td>4.4%</td></tr>
+<tr><td class="rank">10</td><td>Ded</td><td>23</td><td>187</td><td>12.3%</td></tr>
+</table>
+</div>
+<div>
+<h3 style="color:#e74c3c;margin-bottom:12px;font-size:0.8em">&#x1F4A5; Самые популярные слова</h3>
+<table>
+<tr><th>Слово</th><th>Раз</th><th>Вместо чего</th></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">пизд...</td><td>180</td><td style="color:#888">пиздеть, пиздец, пизда...</td></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">еба...</td><td>173</td><td style="color:#888">ебать, ебал, ебац...</td></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">бля</td><td>139</td><td style="color:#888">бля, блять, блядь</td></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">хуй</td><td>128</td><td style="color:#888">хуй, хуя, хуе...</td></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">пошёл/пашол</td><td>111</td><td style="color:#888">пошёл нахуй, пашол отсюда</td></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">сука</td><td>54</td><td style="color:#888">сука, суки, сук...</td></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">еблан</td><td>35</td><td style="color:#888">еблан, ебля...</td></tr>
+</table>
+
+<div style="margin-top:20px;padding:16px;background:#2d1b0e;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:8px;font-size:0.8em">Токсик по проценту</h3>
+<p style="color:#b8a080;font-size:0.85em;margin-bottom:8px">Кто матюкается чаще всех в نسبة к сообщениям:</p>
+<table>
+<tr><th>Игрок</th><th>% матов</th></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">kyctuk_anton2323</td><td style="color:#e74c3c">17.2%</td></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">Ded</td><td style="color:#e74c3c">12.3%</td></tr>
+<tr><td style="color:#e74c3c;font-weight:bold">HOGPIROG123</td><td style="color:#e74c3c">10.1%</td></tr>
+<tr><td>varenik5230</td><td>9.7%</td></tr>
+<tr><td>Onofrei</td><td>9.6%</td></tr>
+</table>
+<p style="color:#55cc44;margin-top:10px;font-size:0.85em">&#x1F343; Самый чистый: Goose_honk2 — 0 матов за 54.8 часов</p>
+</div>
+</div>
+<div class="chart-container-small" style="position:absolute;width:1px;height:1px;overflow:hidden"><canvas id="toxicChart"></canvas></div>
+</div>
+
+<div class="section">
+<h2>&#x1F31F; Интересные факты</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F4E5; Первая фраза</h3>
+<p style="color:#fff">"здравствуйте"</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">tprostoplayer — 28.06.2026 19:51</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F4E4; Последняя фраза</h3>
+<p style="color:#fff">"вроде как"</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">gamrd — 26.07.2026 12:13</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F4DD; Самое длинное сообщение</h3>
+<p style="color:#fff;font-size:0.9em">"Разочарование — это болезненное чувство, вызванное крушением надежд..."</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">bro47 — 256 символов</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F4AC; Самый болтливый</h3>
+<p style="color:#fff">duck — 6.3 слова/сообщение</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">(35 сообщений)</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F480; Главная жертва</h3>
+<p style="color:#fff">duck — убит 27 раз</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">ivan_zolo (10), gamrd (8), kyctuk (8)</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F6E1; Бессмертный</h3>
+<p style="color:#fff">Hurter — 14 убийств, 0 смертей</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">K/D: 14.0</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F30A; Утопленники</h3>
+<p style="color:#fff">45 игроков погибли от утопления</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">sashaJazz утонул 6 раз</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F4E3; Игроки-боты</h3>
+<p style="color:#fff">varenik5230: 4099 сообщений</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">gamrd: 3908 — 46% всего чата</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F4CD; Все хотят корды</h3>
+<p style="color:#fff">"корды" — 200 раз</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">"ты где" — 85 раз</p>
+</div>
+
+<div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
+<h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F319; Ночная смена</h3>
+<p style="color:#fff">Пик онлайна: 19:00-21:00</p>
+<p style="color:#b8a080;margin-top:4px;font-size:0.85em">102 + 99.5 суммарных часов</p>
+</div>
+
+</div>
+</div>
+
+<div class="footer">
+<div class="footer-links">
+<a href="https://telegram.me/sashenkatg" target="_blank">&#x1F4AC; Telegram</a>
+<a href="https://youtube.com/@sashaJazzz" target="_blank">&#x1F3AC; YouTube</a>
+<a href="https://twitch.tv/sashajazzz" target="_blank">&#x1F47E; Twitch</a>
+<a href="https://boosty.to/sashajazz" target="_blank">&#x2B50; Boosty</a>
+</div>
+<div class="footer-contact">
+По вопросам и предложениям: <a href="https://telegram.me/sashajazzbot">@sashajazzbot</a><br>
+Почта: <a href="mailto:nightdestroyer21@gmail.com">nightdestroyer21@gmail.com</a>
+</div>
+<p style="color:#5a3d2b;margin-top:16px;font-size:0.8em">Статистика minecraft-сервера &bull; 28.06.2026 - 27.07.2026</p>
+</div>
+
+</div>
+
+<script>
+Chart.defaults.color = '#b8a080';
+Chart.defaults.borderColor = '#5a3d2b';
+const green = '#55cc44';
+const greenAlpha = 'rgba(85,204,68,0.3)';
+const red = '#e74c3c';
+
+new Chart(document.getElementById('playtimeChart'), {
+    type: 'bar',
+    data: {
+        labels: ['MrCarmel','gamrd','ivan_zolo','Maksimkaprime','jeka123456','varenik5230','HOGPIROG123','Goose_honk2','rat005','Podval_Doorka'],
+        datasets: [{
+            label: 'Часов',
+            data: [134.5,96.2,91.5,90.8,69.3,65.8,55.4,54.8,34.2,33.5],
+            backgroundColor: ['#ffd700','#c0c0c0','#cd7f32',green,green,green,green,green,green,green],
+            borderRadius: 3
+        }]
+    },
+    options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { color: '#5a3d2b' } }, y: { grid: { display: false } } }
+    }
+});
+
+new Chart(document.getElementById('deathsChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Mottiik','Sanek_28','duck','bro47','lewuu3','Maksimkaprime','Erofai','goji993','tprostoplayer','HOGPIROG123'],
+        datasets: [{ label: 'Смертей', data: [39,29,27,23,20,20,18,16,15,14], backgroundColor: red, borderRadius: 3 }]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#5a3d2b' } }, y: { grid: { display: false } } } }
+});
+
+new Chart(document.getElementById('pvpChart'), {
+    type: 'bar',
+    data: {
+        labels: ['gamrd','kyctuk_anton2323','Hurter','ivan_zolo','Maksimkaprime','MrCarmel','Goose_honk2','varenik5230','Erofai','Sanek_28'],
+        datasets: [{ label: 'Убийств', data: [24,20,14,12,11,8,7,6,6,5], backgroundColor: '#e67e22', borderRadius: 3 }]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#5a3d2b' } }, y: { grid: { display: false } } } }
+});
+
+new Chart(document.getElementById('dailyChart'), {
+    type: 'line',
+    data: {
+        labels: ['28.06','29.06','30.06','01.07','02.07','03.07','04.07','05.07','06.07','07.07','08.07','09.07','10.07','11.07','12.07','13.07','14.07','15.07','16.07','17.07','18.07','19.07','20.07','21.07','22.07','23.07','24.07','25.07','26.07'],
+        datasets: [{ label: 'Игроков', data: [4,6,12,9,24,28,25,26,16,18,21,20,23,16,18,14,17,15,13,13,8,7,7,7,8,7,8,8,3], borderColor: green, backgroundColor: greenAlpha, fill: true, tension: 0.3, pointRadius: 4, pointBackgroundColor: green }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#5a3d2b' }, ticks: { maxRotation: 45 } }, y: { grid: { color: '#5a3d2b' }, beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('hourlyChart'), {
+    type: 'bar',
+    data: {
+        labels: Array.from({length:24}, (_,i) => i.toString().padStart(2,'0')+':00'),
+        datasets: [{ label: 'Часов', data: [32,23.9,20.1,14.5,12.6,7.6,7.2,13.1,14.1,18.3,31.4,37.8,46.7,63,74.5,72.5,68,84.9,91.9,102.1,99.5,82.1,71.7,43.2], backgroundColor: greenAlpha, borderColor: green, borderWidth: 1, borderRadius: 3 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#5a3d2b' }, beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('mobChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Zombie','Skeleton','Iron Golem','Spider','Enderman','Cave Spider','Zombified Piglin','Piglin','Pillager','Wolf'],
+        datasets: [{ data: [78,41,21,17,16,11,10,9,9,9], backgroundColor: ['#e74c3c','#bdc3c7','#95a5a6','#8e44ad','#2c3e50','#c0392b','#d35400','#e67e22','#27ae60','#7f8c8d'], borderWidth: 2, borderColor: '#3a2415' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { padding: 12, color: '#b8a080' } } } }
+});
+
+new Chart(document.getElementById('chatWordsChart'), {
+    type: 'bar',
+    data: {
+        labels: ['что','есть','мне','меня','где','это','все','тут','так','там','как','нет','надо','тебя','дай'],
+        datasets: [{ label: 'Упоминаний', data: [530,443,400,379,379,361,340,329,328,314,276,255,250,248,237], backgroundColor: 'rgba(85,204,68,0.5)', borderColor: green, borderWidth: 1, borderRadius: 3 }]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#5a3d2b' } }, y: { grid: { display: false } } } }
+});
+
+new Chart(document.getElementById('rivalryChart'), {
+    type: 'bar',
+    data: {
+        labels: ['ivan_zolo vs duck','kyctuk vs Maksim','ZaZaKa vs Sanek','gamrd vs duck','kyctuk vs duck','Hurter vs wwbtddd','goji993 vs Mottiik','gamrd vs Sanek','gamrd vs 44df44','Hurter vs bro47'],
+        datasets: [
+            { label: 'Убийств', data: [10,9,8,8,8,7,6,6,6,5], backgroundColor: '#e67e22', borderRadius: 3 },
+            { label: 'Смертей', data: [0,1,0,0,0,0,0,0,0,0], backgroundColor: '#e74c3c', borderRadius: 3 }
+        ]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#b8a080' } } }, scales: { x: { stacked: true, grid: { color: '#5a3d2b' } }, y: { stacked: true, grid: { display: false } } } }
+});
+
+new Chart(document.getElementById('toxicChart'), {
+    type: 'bar',
+    data: {
+        labels: ['varenik5230','gamrd','kyctuk','Onofrei','ivan_zolo','rat005','ZaZaKa','HOGPIROG123','Hurter','Ded'],
+        datasets: [{ label: 'Матов', data: [398,176,105,94,83,61,48,42,26,23], backgroundColor: '#e74c3c', borderRadius: 3 }]
+    },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: '#5a3d2b' } }, y: { grid: { display: false } } } }
+});
+</script>
+
+</body>
+</html>
