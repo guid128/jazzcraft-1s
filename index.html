@@ -187,6 +187,62 @@ tr:hover { background: rgba(85,204,68,0.05); }
 .footer-contact { color: #b8a080; margin-top: 16px; font-size: 0.85em; line-height: 2; }
 .footer-contact a { color: #55cc44; text-decoration: none; }
 .footer-contact a:hover { text-decoration: underline; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; }
+.table-wrap table { min-width: 0; }
+
+@media (max-width: 700px) {
+  html, body { overflow-x: hidden; }
+
+  .container { padding: 12px 10px; }
+
+  .header { padding: 24px 12px 20px; }
+  .header h1 { font-size: 0.85em; line-height: 2; }
+  .header .subtitle { font-size: 0.85em; }
+  .header .season-badge { font-size: 0.55em; padding: 5px 10px; }
+
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 16px 0; }
+  .stat-card { padding: 12px 8px; }
+  .stat-card .icon { font-size: 1.4em; }
+  .stat-card .value { font-size: 1em; }
+  .stat-card .label { font-size: 0.75em; }
+
+  .section { padding: 14px 10px; margin: 14px 0; overflow-x: auto; }
+  .section h2 { font-size: 0.7em; padding-bottom: 10px; }
+
+  .chart-container { height: 260px; }
+  .chart-container-small { height: 200px; }
+
+  .table-wrap { margin-top: 10px; }
+  .table-wrap table { min-width: 380px; }
+  table { min-width: 380px; }
+  th, td { padding: 7px 8px; font-size: 0.8em; }
+  th { font-size: 0.6em; }
+  .rank { width: 30px; }
+
+  .two-col { grid-template-columns: 1fr; gap: 14px; }
+
+  .server-info { grid-template-columns: 1fr; gap: 8px; }
+  .server-info .val { font-size: 0.6em; }
+
+  .player-list { font-size: 0.8em; line-height: 2; }
+  .player-list span { font-size: 0.75em; padding: 3px 7px; }
+
+  .footer-links a { margin: 4px; font-size: 0.8em; padding: 5px 10px; }
+  .footer-contact { font-size: 0.75em; }
+  .footer { padding: 20px 12px; }
+}
+
+@media (max-width: 420px) {
+  .header h1 { font-size: 0.7em; }
+  .stat-card .value { font-size: 0.85em; }
+  .section h2 { font-size: 0.6em; }
+  .table-wrap table { min-width: 320px; }
+  table { min-width: 320px; }
+  th, td { padding: 6px 6px; font-size: 0.75em; }
+  .chart-container { height: 220px; }
+  .chart-container-small { height: 180px; }
+}
 </style>
 </head>
 <body>
@@ -226,6 +282,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <div class="section">
 <h2>&#x1F3C6; Топ-10 по времени на сервере</h2>
 <div class="chart-container"><canvas id="playtimeChart"></canvas></div>
+<div class="table-wrap">
 <table>
 <tr><th>#</th><th>Игрок</th><th>Часов</th></tr>
 <tr><td class="rank medal-gold">1</td><td>MrCarmel</td><td>134.5 ч</td></tr>
@@ -240,11 +297,13 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <tr><td class="rank">10</td><td>Podval_Doorka</td><td>33.5 ч</td></tr>
 </table>
 </div>
+</div>
 
 <div class="two-col">
 <div class="section">
 <h2>&#x1F480; Топ-10 по смертям</h2>
 <div class="chart-container-small"><canvas id="deathsChart"></canvas></div>
+<div class="table-wrap">
 <table>
 <tr><th>#</th><th>Игрок</th><th>Смертей</th></tr>
 <tr><td class="rank medal-gold">1</td><td>Mottiik</td><td>39</td></tr>
@@ -259,10 +318,12 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <tr><td class="rank">10</td><td>HOGPIROG123</td><td>14</td></tr>
 </table>
 </div>
+</div>
 
 <div class="section">
 <h2>&#x1F5E1; Топ-10 PvP убийц</h2>
 <div class="chart-container-small"><canvas id="pvpChart"></canvas></div>
+<div class="table-wrap">
 <table>
 <tr><th>#</th><th>Игрок</th><th>Убийств</th></tr>
 <tr><td class="rank medal-gold">1</td><td>gamrd</td><td>24</td></tr>
@@ -278,10 +339,12 @@ tr:hover { background: rgba(85,204,68,0.05); }
 </table>
 </div>
 </div>
+</div>
 
 <div class="two-col">
 <div class="section">
 <h2>&#x1F3C6; Топ-10 по достижениям</h2>
+<div class="table-wrap">
 <table>
 <tr><th>#</th><th>Игрок</th><th>Достижений</th></tr>
 <tr><td class="rank medal-gold">1</td><td>Maksimkaprime</td><td>49</td></tr>
@@ -296,9 +359,11 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <tr><td class="rank">10</td><td>jeka123456</td><td>32</td></tr>
 </table>
 </div>
+</div>
 
 <div class="section">
 <h2>&#x1F4AC; Топ-10 по чату</h2>
+<div class="table-wrap">
 <table>
 <tr><th>#</th><th>Игрок</th><th>Сообщений</th></tr>
 <tr><td class="rank medal-gold">1</td><td>varenik5230</td><td>4099</td></tr>
@@ -312,6 +377,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <tr><td class="rank">9</td><td>abdula_cot</td><td>431</td></tr>
 <tr><td class="rank">10</td><td>jeka123456</td><td>427</td></tr>
 </table>
+</div>
 </div>
 </div>
 
@@ -346,6 +412,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <h2>&#x2694; PVP - Кто кого больше убивал</h2>
 <p style="color:#b8a080;margin-bottom:16px">Голова-на-голову: кто с кем больше дрался и кто кого чаще убивал</p>
 <div class="chart-container"><canvas id="rivalryChart"></canvas></div>
+<div class="table-wrap">
 <table>
 <tr><th>Противник 1</th><th>Противник 2</th><th>Счёт</th><th>Всего боёв</th></tr>
 <tr><td>ivan_zolo</td><td>duck</td><td style="color:#e67e22">10 - 0</td><td>10</td></tr>
@@ -359,8 +426,10 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <tr><td>gamrd</td><td>44df44</td><td style="color:#e67e22">6 - 0</td><td>6</td></tr>
 <tr><td>Hurter</td><td>bro47</td><td style="color:#e67e22">5 - 0</td><td>5</td></tr>
 </table>
+</div>
 <div style="margin-top:16px;padding:16px;background:#2d1b0e;border-radius:4px;border:1px solid #5a3d2b">
 <h3 style="color:#e67e22;margin-bottom:8px;font-size:0.85em">&#x1F3AF; Топ PvP убийцы с K/D</h3>
+<div class="table-wrap">
 <table>
 <tr><th>Игрок</th><th>Убийств</th><th>Смертей</th><th>K/D</th></tr>
 <tr><td>gamrd</td><td>24</td><td>1</td><td style="color:#ffd700">24.0</td></tr>
@@ -376,6 +445,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 </table>
 </div>
 </div>
+</div>
 
 <div class="section">
 <h2>&#x1F4DD; Топ слова и фразы в чате</h2>
@@ -387,6 +457,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 </div>
 <div>
 <h3 style="color:#55cc44;margin-bottom:12px;font-size:0.8em">Топ-15 фраз</h3>
+<div class="table-wrap">
 <table>
 <tr><th>Фраза</th><th>Раз</th></tr>
 <tr><td>ты где</td><td>85</td></tr>
@@ -408,6 +479,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 </div>
 </div>
 </div>
+</div>
 
 <div class="section">
 <h2>&#x1F525; Токсичность — кто больше ругался</h2>
@@ -415,6 +487,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <div class="two-col">
 <div>
 <h3 style="color:#e74c3c;margin-bottom:12px;font-size:0.8em">&#x1F479; Топ ругачей</h3>
+<div class="table-wrap">
 <table>
 <tr><th>#</th><th>Игрок</th><th>Матов</th><th>Сообщений</th><th>%</th></tr>
 <tr><td class="rank medal-gold">1</td><td>varenik5230</td><td style="color:#e74c3c">398</td><td>4099</td><td>9.7%</td></tr>
@@ -429,8 +502,10 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <tr><td class="rank">10</td><td>Ded</td><td>23</td><td>187</td><td>12.3%</td></tr>
 </table>
 </div>
+</div>
 <div>
 <h3 style="color:#e74c3c;margin-bottom:12px;font-size:0.8em">&#x1F4A5; Самые популярные слова</h3>
+<div class="table-wrap">
 <table>
 <tr><th>Слово</th><th>Раз</th><th>Вместо чего</th></tr>
 <tr><td style="color:#e74c3c;font-weight:bold">пизд...</td><td>180</td><td style="color:#888">пиздеть, пиздец, пизда...</td></tr>
@@ -441,10 +516,12 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <tr><td style="color:#e74c3c;font-weight:bold">сука</td><td>54</td><td style="color:#888">сука, суки, сук...</td></tr>
 <tr><td style="color:#e74c3c;font-weight:bold">еблан</td><td>35</td><td style="color:#888">еблан, ебля...</td></tr>
 </table>
+</div>
 
 <div style="margin-top:20px;padding:16px;background:#2d1b0e;border-radius:4px;border:1px solid #5a3d2b">
 <h3 style="color:#e67e22;margin-bottom:8px;font-size:0.8em">Токсик по проценту</h3>
 <p style="color:#b8a080;font-size:0.85em;margin-bottom:8px">Кто матюкается чаще всех в نسبة к сообщениям:</p>
+<div class="table-wrap">
 <table>
 <tr><th>Игрок</th><th>% матов</th></tr>
 <tr><td style="color:#e74c3c;font-weight:bold">kyctuk_anton2323</td><td style="color:#e74c3c">17.2%</td></tr>
@@ -453,6 +530,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 <tr><td>varenik5230</td><td>9.7%</td></tr>
 <tr><td>Onofrei</td><td>9.6%</td></tr>
 </table>
+</div>
 <p style="color:#55cc44;margin-top:10px;font-size:0.85em">&#x1F343; Самый чистый: Goose_honk2 — 0 матов за 54.8 часов</p>
 </div>
 </div>
@@ -461,7 +539,7 @@ tr:hover { background: rgba(85,204,68,0.05); }
 
 <div class="section">
 <h2>&#x1F31F; Интересные факты</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px">
 
 <div style="background:#2d1b0e;padding:18px;border-radius:4px;border:1px solid #5a3d2b">
 <h3 style="color:#e67e22;margin-bottom:6px;font-size:0.8em">&#x1F4E5; Первая фраза</h3>
